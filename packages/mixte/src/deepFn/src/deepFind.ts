@@ -1,5 +1,5 @@
 import type { PartialDeep, Primitive } from 'type-fest';
-import { isFunction } from 'mixte';
+import { isFunction } from '../../is/index';
 import { traverse } from './traverse';
 
 export type DeepArray<T> = (T | DeepArray<T> | Primitive)[];

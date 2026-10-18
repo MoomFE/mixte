@@ -1,5 +1,6 @@
 import type { IsNever, Primitive, Simplify, SimplifyDeep, TupleOf, UnionToIntersection, UnknownArray } from 'type-fest';
-import { get, set, toArray } from 'mixte';
+import { get, set } from '../get/index';
+import { toArray } from '../toArray/index';
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 

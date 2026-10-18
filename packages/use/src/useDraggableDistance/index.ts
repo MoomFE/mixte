@@ -1,7 +1,8 @@
 import type { MaybeRefOrGetter } from 'vue';
-import { watchImmediate, wheneverEffectScopeImmediate } from '@mixte/use';
 import { unrefElement, useDraggable, useMouse } from '@vueuse/core';
 import { ref } from 'vue';
+import { watchImmediate } from '../watch/index';
+import { wheneverEffectScopeImmediate } from '../wheneverEffectScope/index';
 
 /**
  * 获取拖拽距离

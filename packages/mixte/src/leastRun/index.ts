@@ -1,5 +1,6 @@
 import type { AsyncReturnType } from 'type-fest';
-import { delay, isFunction } from 'mixte';
+import { delay } from '../delay/index';
+import { isFunction } from '../is/index';
 
 /**
  * 运行函数并且保证最少执行指定时间 ( 毫秒 )

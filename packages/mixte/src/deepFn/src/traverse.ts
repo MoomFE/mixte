@@ -1,6 +1,6 @@
 import type { PartialDeep } from 'type-fest';
 import type { DeepArray, FindOptions } from './deepFind';
-import { isObject } from 'mixte';
+import { isObject } from '../../is/index';
 
 /**
  * 深度遍历嵌套数据结构, 按发现顺序对每个对象元素执行 visitor

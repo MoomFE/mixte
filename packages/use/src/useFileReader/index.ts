@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue';
-import { watchImmediate } from '@mixte/use';
 import { tryOnScopeDispose } from '@vueuse/core';
 import { ref, shallowRef, toValue } from 'vue';
+import { watchImmediate } from '../watch/index';
 
 const ReadAs = {
   DataURL: 'readAsDataURL',

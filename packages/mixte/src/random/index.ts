@@ -1,4 +1,4 @@
-import { isBoolean } from 'mixte';
+import { isBoolean } from '../is/index';
 
 /**
  * 在传入的两个自然数之间随机生成一个自然数

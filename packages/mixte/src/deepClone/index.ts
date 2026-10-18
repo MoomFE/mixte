@@ -1,4 +1,4 @@
-import { isPlainObject } from 'mixte';
+import { isPlainObject } from '../is/index';
 
 function clone<T>(value: T, cache = new WeakMap<object, object>()) {
   const isObject = isPlainObject(value);

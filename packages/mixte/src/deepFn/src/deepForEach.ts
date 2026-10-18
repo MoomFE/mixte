@@ -1,6 +1,6 @@
 import type { PartialDeep } from 'type-fest';
 import type { DeepArray, FindOptions, Options } from './deepFind';
-import { isFunction } from 'mixte';
+import { isFunction } from '../../is/index';
 import { traverse } from './traverse';
 
 /**

@@ -1,5 +1,5 @@
 import type { Merge } from 'type-fest';
-import { isPlainObject } from 'mixte';
+import { isPlainObject } from '../is/index';
 
 function merge<T extends object, S extends object>(target: T, source: S, cache: WeakMap<object, object>) {
   cache.set(source, target);

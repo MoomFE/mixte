@@ -1,4 +1,4 @@
-import { isFunction, isNumeric } from 'mixte';
+import { isFunction, isNumeric } from '../is/index';
 
 /**
  * 对传入方法进行参数定义, 返回一个新方法

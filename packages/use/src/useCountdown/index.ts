@@ -1,8 +1,9 @@
 import type { TransitionOptions } from '@vueuse/core';
 import type { MaybeRefOrGetter, Ref } from 'vue';
-import { whenever, wheneverEffectScopeImmediate } from '@mixte/use';
 import { executeTransition, syncRef, TransitionPresets, tryOnScopeDispose } from '@vueuse/core';
 import { computed, ref, toValue, watch } from 'vue';
+import { whenever } from '../whenever/index';
+import { wheneverEffectScopeImmediate } from '../wheneverEffectScope/index';
 
 export interface UseCountdownOptions {
   /**
