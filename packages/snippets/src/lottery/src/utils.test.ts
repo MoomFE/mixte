@@ -168,6 +168,37 @@ describe('lottery/utils', () => {
     it('数量相同时保持原有索引', () => {
       expect(ensureSelectedCardsIndex([3, 1, 2], 3, 119)).toEqual([3, 1, 2]);
     });
+
+    it('数量超出候选总数时, 最多补足到总数, 不会陷入死循环', () => {
+      // 候选池只有 3 个, 不可能选出 5 个不重复索引; 应退化为返回全部 3 个
+      const indexes = ensureSelectedCardsIndex([], 5, 3);
+
+      expect(indexes.length).toBe(3);
+      expect(new Set(indexes).size).toBe(3);
+      indexes.forEach((index) => {
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(index).toBeLessThanOrEqual(2);
+      });
+    });
+
+    it('已有索引超出候选总数时会被过滤, 并补足到总数', () => {
+      // 上一轮候选中残留的越界索引不应被保留
+      const indexes = ensureSelectedCardsIndex([9, 1, 2], 5, 3);
+
+      expect(indexes.length).toBe(3);
+      expect(new Set(indexes).size).toBe(3);
+      indexes.forEach((index) => {
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(index).toBeLessThanOrEqual(2);
+      });
+      expect(indexes).toContain(1);
+      expect(indexes).toContain(2);
+    });
+
+    it('候选总数为 0 时返回空数组', () => {
+      expect(ensureSelectedCardsIndex([], 5, 0)).toEqual([]);
+      expect(ensureSelectedCardsIndex([0, 1], 2, 0)).toEqual([]);
+    });
   });
 
   describe('addHighlight / removeHighlight', () => {

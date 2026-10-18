@@ -117,15 +117,30 @@ export function updateCardBg(card: CSS3DObject) {
  * 补全选中的卡片索引列表
  *  - 数量超出时, 按现有顺序裁剪
  *  - 数量不足时, 从全部卡片中随机补足不重复的索引
+ *  - 数量超过候选总数时, 最多返回候选总数个, 保证函数一定能结束
  */
 export function ensureSelectedCardsIndex(selectedIndexes: number[], count: number, total: number): number[] {
-  const indexes = selectedIndexes.slice(0, count);
+  // 候选总数为 0 时没有可选的索引
+  if (total <= 0) return [];
 
-  while (indexes.length < count) {
-    const index = randomNatural(0, total - 1);
+  // 只保留合法且不重复的索引, 越界 / 重复的残留索引在此被清理
+  const indexes = [...new Set(selectedIndexes)]
+    .filter(index => index >= 0 && index < total)
+    .slice(0, count);
 
-    if (!indexes.includes(index))
-      indexes.push(index);
+  // 从尚未被选中的索引中补足, 避免用随机重试的方式等待小概率命中
+  const picked = new Set(indexes);
+  const available: number[] = [];
+  for (let index = 0; index < total; index++) {
+    if (!picked.has(index)) available.push(index);
+  }
+
+  const targetLength = Math.min(count, total);
+
+  while (indexes.length < targetLength && available.length) {
+    const randomIndex = randomNatural(0, available.length - 1);
+    indexes.push(available[randomIndex]);
+    available.splice(randomIndex, 1);
   }
 
   return indexes;
