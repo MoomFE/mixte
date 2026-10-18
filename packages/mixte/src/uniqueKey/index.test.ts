@@ -46,19 +46,29 @@ describe('uniqueKey', () => {
   });
 
   it('第一个参数不是数组时, 抛出错误', () => {
-    expect(() => uniqueKey(undefined as any)).toThrow('???');
-    expect(() => uniqueKey(null as any)).toThrow('???');
-    expect(() => uniqueKey('' as any)).toThrow('???');
-    expect(() => uniqueKey(0 as any)).toThrow('???');
-    expect(() => uniqueKey(true as any)).toThrow('???');
-    expect(() => uniqueKey(false as any)).toThrow('???');
-    expect(() => uniqueKey(Number.NaN as any)).toThrow('???');
-    expect(() => uniqueKey(Symbol('') as any)).toThrow('???');
-    expect(() => uniqueKey(0n as any)).toThrow('???');
-    expect(() => uniqueKey((() => {}) as any)).toThrow('???');
-    expect(() => uniqueKey({} as any)).toThrow('???');
-    expect(() => uniqueKey(/^🌟$/ as any)).toThrow('???');
-    expect(() => uniqueKey(Promise.resolve() as any)).toThrow('???');
+    const message = 'uniqueKey: 第一个参数必须是数组';
+    expect(() => uniqueKey(undefined as any)).toThrow(message);
+    expect(() => uniqueKey(null as any)).toThrow(message);
+    expect(() => uniqueKey('' as any)).toThrow(message);
+    expect(() => uniqueKey(0 as any)).toThrow(message);
+    expect(() => uniqueKey(true as any)).toThrow(message);
+    expect(() => uniqueKey(false as any)).toThrow(message);
+    expect(() => uniqueKey(Number.NaN as any)).toThrow(message);
+    expect(() => uniqueKey(Symbol('') as any)).toThrow(message);
+    expect(() => uniqueKey(0n as any)).toThrow(message);
+    expect(() => uniqueKey((() => {}) as any)).toThrow(message);
+    expect(() => uniqueKey({} as any)).toThrow(message);
+    expect(() => uniqueKey(/^🌟$/ as any)).toThrow(message);
+    expect(() => uniqueKey(Promise.resolve() as any)).toThrow(message);
+  });
+
+  it('key 生成器始终返回重复值时, 有限次重试后抛出错误', () => {
+    const arr = [{ id: 'same' }];
+
+    // 生成器永远碰撞, 不能无限重试下去
+    expect(() => uniqueKey(arr, 'id', () => 'same')).toThrow(
+      'uniqueKey: 经过 1000 次尝试后仍未生成唯一的 key',
+    );
   });
 });
 

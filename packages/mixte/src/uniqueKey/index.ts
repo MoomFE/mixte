@@ -15,6 +15,9 @@ export function uniqueKeyCustomizer() {
   return randomString(1, { uppercase: true }) + randomString(17, { uppercase: true, number: true });
 }
 
+/** key 生成的最大重试次数, 避免自定义生成器持续碰撞时陷入死循环 */
+const MAX_ATTEMPTS = 1000;
+
 /**
  * 为数组中对象的某个字段生成一个唯一的 key
  *  - 可用于为新增的数据生成唯一 key
@@ -35,16 +38,14 @@ export function uniqueKey<T = string>(
   key: PropertyKey = 'id',
   customizer: (() => T) = uniqueKeyCustomizer as (() => T),
 ) {
-  if (!Array.isArray(arr)) throw new Error('???');
+  if (!Array.isArray(arr)) throw new Error('uniqueKey: 第一个参数必须是数组');
 
-  let value: T;
-
-  while (true) {
-    value = customizer();
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const value = customizer();
 
     if (!arr.some(item => item[key] === value))
-      break;
+      return value;
   }
 
-  return value;
+  throw new Error(`uniqueKey: 经过 ${MAX_ATTEMPTS} 次尝试后仍未生成唯一的 key`);
 }

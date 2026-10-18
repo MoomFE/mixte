@@ -468,7 +468,7 @@ describe('randomString', () => {
         uppercase: false,
         number: false,
       });
-    }).toThrow('???');
+    }).toThrow('randomString: 至少需要启用一种字符类型 ( lowercase / uppercase / number )');
   });
 
   it('类型测试', () => {

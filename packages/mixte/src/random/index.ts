@@ -153,7 +153,7 @@ export function randomString(length = 12, options: RandomStringOptions = {}) {
   if (uppercase) types.push('u');
   if (number) types.push('n');
 
-  if (!(typesLength = types.length)) throw new Error('???');
+  if (!(typesLength = types.length)) throw new Error('randomString: 至少需要启用一种字符类型 ( lowercase / uppercase / number )');
 
   let result = '';
 

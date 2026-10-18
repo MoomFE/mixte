@@ -2,6 +2,7 @@
   - 💄 [@mixte/components] 重构 `GridTable` 树形数据展开行状态管理, 补充相关测试
   - 💄 [@mixte/components] 重构 `GridTable` 虚拟列表行高缓存及测量逻辑
   - 💄 [mixte] pickDeep 支持任意深度的路径类型推导
+  - 💄 [mixte] 优化 `randomString` 与 `uniqueKey` 的错误提示, 并为 `uniqueKey` 的 key 生成增加重试次数上限
   - 💄 [@mixte/use] 优化 `wheneverEffectScope` 的选项类型, 移除无法生效的 `flush`
   - 🐞 [mixte] 修复 `defineArgs` 中预定义参数的位置语义, 使其落在最终参数下标而非下一个可用位置
   - 🐞 [mixte] 修复 `omit` 处理 `__proto__` 键时可能污染原型链的问题, 并修正 `pick` 会选中原型链上成员的问题
