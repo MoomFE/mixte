@@ -4,6 +4,7 @@
   - 💄 [mixte] pickDeep 支持任意深度的路径类型推导
   - 🐞 [mixte] 修复 `defineArgs` 中预定义参数的位置语义, 使其落在最终参数下标而非下一个可用位置
   - 🐞 [mixte] 修复 `omit` 处理 `__proto__` 键时可能污染原型链的问题, 并修正 `pick` 会选中原型链上成员的问题
+  - 🐞 [@mixte/validator] 修复 `isCitizenID` 只校验格式、未校验出生日期合法性与校验位的问题
   - 🐞 [@mixte/snippets] 修复 lottery 的 `ensureSelectedCardsIndex` 在抽取数量超过候选总数时陷入死循环的问题
   - 🐞 [mixte] 修复 `deepForEach` 和 `deepSome` 遍历嵌套数组结构时跳过后续兄弟元素的问题
   - 🐞 [mixte] 修复 `get` 和 `set` 可能读取到原型链上的属性及污染原型链的问题
