@@ -1,6 +1,8 @@
 import type { IsNever, Primitive, Simplify, SimplifyDeep, TupleOf, UnionToIntersection, UnknownArray } from 'type-fest';
 import { get, set, toArray } from 'mixte';
 
+const hasOwnProperty = Object.prototype.hasOwnProperty;
+
 /**
  * 从对象中选择指定属性
  *
@@ -19,13 +21,14 @@ export function pick<T extends object, K extends keyof T>(
   if (!obj) return {} as Pick<T, K>;
 
   const result: Record<string, any> = {};
-  const keysArray = toArray(keys);
+  const keysArray = toArray<PropertyKey>(keys as PropertyKey | PropertyKey[]);
 
   for (const key of keysArray) {
     // 忽略 `__proto__` 键, 避免赋值时触发原型 setter 改变结果对象的原型 ( 原型污染 )
     if (key === '__proto__') continue;
 
-    if (key as keyof T in obj) {
+    // 只取自有属性, 避免把原型链上的成员 ( 如 `constructor` ) 当作对象数据取出
+    if (hasOwnProperty.call(obj, key)) {
       result[key as string] = obj[key as keyof T];
     }
   }
@@ -50,11 +53,18 @@ export function omit<T extends object, K extends keyof T>(
 ): Omit<T, K> {
   if (!obj) return {} as Omit<T, K>;
 
-  const result = { ...obj };
-  const keysArray = toArray(keys);
+  const result: Record<string, any> = {};
+  const keysArray = toArray<PropertyKey>(keys as PropertyKey | PropertyKey[]);
+  const keysSet = new Set<PropertyKey>(keysArray);
 
-  for (const key of keysArray) {
-    delete result[key as keyof T];
+  // 逐键复制自有属性, 而不是展开原对象
+  //  - 展开会把 `__proto__` 自有键当作普通键复制到结果里, 结果被二次合并时仍可能造成原型污染
+  for (const key of Object.keys(obj)) {
+    if (key === '__proto__') continue;
+
+    if (!keysSet.has(key)) {
+      result[key] = obj[key as keyof T];
+    }
   }
 
   return result as Omit<T, K>;

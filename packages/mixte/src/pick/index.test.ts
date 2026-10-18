@@ -49,6 +49,17 @@ describe('pick', () => {
     expect(result).toStrictEqual({ a: 1 });
   });
 
+  it('只选取对象自有属性, 不会选中原型链上的成员', () => {
+    // 原型链上的属性不属于传入对象自身, 与 get 的行为保持一致
+    const proto = { inherited: 'yes' };
+    const child = Object.assign(Object.create(proto), { own: 1 });
+
+    expect(pick(child, ['inherited', 'own'])).toStrictEqual({ own: 1 });
+
+    // 内置原型链上的成员同理
+    expect(pick({ a: 1 }, ['constructor', 'a'])).toStrictEqual({ a: 1 });
+  });
+
   it('类型测试', () => {
     const obj = { a: 1, b: '2', c: true };
     const result = pick(obj, ['a', 'c']);
@@ -103,6 +114,22 @@ describe('omit', () => {
 
     expectTypeOf(result).toEqualTypeOf<{ b: string }>();
     expectTypeOf(omit(obj, ['a'])).toEqualTypeOf<{ b: string; c: boolean }>();
+  });
+
+  it('不会因为 `__proto__` 键污染原型链', () => {
+    // JSON.parse 产生的 `__proto__` 是自有属性, 展开赋值时会被当成原型 setter 触发
+    const source = JSON.parse('{"__proto__":{"polluted":true},"a":1}');
+
+    const result = omit(source, ['a']);
+
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(Object.prototype).not.toHaveProperty('polluted');
+    expect(result).toStrictEqual({});
+
+    // 结果对象被再次合并时, 也不应把污染带给下一个人
+    const victim: Record<string, any> = {};
+    Object.assign(victim, result);
+    expect(Object.getPrototypeOf(victim)).toBe(Object.prototype);
   });
 });
 
