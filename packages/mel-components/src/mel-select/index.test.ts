@@ -325,6 +325,42 @@ describe('mel-select', () => {
       expect(options[2].text()).toBe('Option 12');
     });
 
+    it('运行时替换 optionsApi 时会使用新的数据源重新请求', async () => {
+      const getOptionsA = vi.fn(async () => {
+        await delay(100);
+        return [{ label: 'A1', value: 'A1' }];
+      });
+      const getOptionsB = vi.fn(async () => {
+        await delay(100);
+        return [{ label: 'B1', value: 'B1' }];
+      });
+
+      const mel = mount(MelSelect, {
+        props: {
+          teleported: false,
+          optionsApi: getOptionsA,
+        },
+      });
+
+      expect(getOptionsA).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(100);
+
+      expect(mel.findAll('.el-select-dropdown__item')[0].text()).toBe('A1');
+
+      // 替换数据源, 组件应自行重新请求, 不需要调用方手动执行 execute
+      await mel.setProps({ optionsApi: getOptionsB });
+
+      expect(getOptionsB).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(100);
+
+      const options = mel.findAll('.el-select-dropdown__item');
+
+      expect(options.length).toBe(1);
+      expect(options[0].text()).toBe('B1');
+    });
+
     it('请求失败时不会产生未处理的 rejection', async () => {
       const getOptionsFailed = vi.fn(async () => {
         await delay(100);
@@ -357,12 +393,11 @@ describe('mel-select', () => {
       });
 
       for (const [api, labels] of optionsLabels.entries()) {
+        // 替换数据源后组件会自行重新请求, 无需再手动调用 execute
         await mel.setProps({
           optionsApi: api,
         });
 
-        mel.vm.api.reset();
-        mel.vm.api.execute();
         await nextTick();
 
         expect(mel.find('.el-select-dropdown__empty').exists()).toBe(true);
