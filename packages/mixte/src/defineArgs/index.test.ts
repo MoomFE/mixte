@@ -9,7 +9,9 @@ describe('defineArgs', () => {
       return a + b;
     };
 
+    // 键为参数位置: 钉住第 0 位时, 用户参数从第 1 位开始填
     const next = defineArgs(add, { 0: 1 });
+    // 钉住第 1 位时, 用户参数填第 0 位
     const next2 = defineArgs(add, { 1: 1 });
 
     expect(next(0)).toBe(1);
@@ -103,5 +105,35 @@ describe('defineArgs', () => {
 
     wrapRecord(1, 2, 3);
     expect(args).toStrictEqual([1, 2, 666, 3]);
+  });
+
+  it('定义的位置就是最终的参数位置, 用户参数按顺序填入剩余位置', () => {
+    let args: any[] = [];
+
+    const record = (...userArgs: any[]) => {
+      args = userArgs;
+    };
+
+    // 钉住第 0 位, 用户参数应从第 1 位开始填
+    const pinnedFirst = defineArgs(record, { 0: 1000 });
+    pinnedFirst(() => {});
+    expect(args.length).toBe(2);
+    expect(args[0]).toBe(1000);
+    expect(args[1]).toBeTypeOf('function');
+
+    // 钉住第 1 位, 用户参数填充第 0 位与第 2 位
+    const pinnedSecond = defineArgs(record, { 1: 1000 });
+    pinnedSecond('a', 'b');
+    expect(args).toStrictEqual(['a', 1000, 'b']);
+  });
+
+  it('文档示例: 为 setTimeout 定义延迟时间后, 回调能正常执行', async () => {
+    // setTimeout 的回调在第 0 位, 延迟时间在第 1 位
+    const timeout = defineArgs(setTimeout, { 1: 0 });
+
+    // 钉住第 1 位后, 用户传入的回调应落在第 0 位并能正常执行
+    await expect(new Promise<void>((resolve) => {
+      timeout(resolve);
+    })).resolves.toBeUndefined();
   });
 });
