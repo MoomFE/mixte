@@ -8,8 +8,9 @@
   - 🐞 [mixte] 修复 `get` 和 `set` 可能读取到原型链上的属性及污染原型链的问题
   - 🐞 [mixte] 修复 `deepMerge` 和 `deepClone` 处理 `__proto__` 键时可能污染原型链的问题
   - 🐞 [mixte] 修复 `camelCase` 和 `pascalCase` 未将连续大写转换为正确驼峰命名的问题
-  - 🐞 [@mixte/use] 修复 `useFileReader` 在文件被清空后未中断读取及重置状态的问题
+  - 🐞 [@mixte/use] 修复 `createNamedSharedComposable` 使用 `__proto__` 等名称时可能污染 `Object.prototype`, 以及被包裹函数抛错后会缓存残缺结果的问题
   - 🐞 [@mixte/use] 修复 `createNamedSharedComposable` 调用 `clear` 后销毁旧作用域会误删同名缓存的问题
+  - 🐞 [@mixte/use] 修复 `useFileReader` 在文件被清空后未中断读取及重置状态的问题
   - 🐞 [@mixte/snippets] 修复 `getFastestCDN` 缺少请求超时且在全部请求失败时未中断剩余请求的问题
   - 🐞 [@mixte/snippets] 修复 `toggleThemeViewTransition` 未处理视图过渡被中断时 `ready` 抛出的异常的问题
   - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 暴露的 `selectRef` 未指向内部 `Select` 组件实例的问题

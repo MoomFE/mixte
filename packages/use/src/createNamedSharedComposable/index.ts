@@ -36,43 +36,60 @@ import { effectScope } from 'vue';
  * // console.log(getSharedUserInfo('xxx/1'))
  */
 export function createNamedSharedComposable<Fn extends (...args: any[]) => any>(composable: Fn) {
-  const cache: Record<string, {
+  const cache = new Map<string, {
     subscribers: number;
     state?: ReturnType<Fn>;
     scope?: EffectScope;
-  }> = {};
+  }>();
 
   function clear(name?: string) {
-    const names = ([] as string[]).concat(name ?? Object.keys(cache));
+    const names = ([] as string[]).concat(name ?? [...cache.keys()]);
 
     for (const name of names) {
-      cache[name]?.scope?.stop();
-      delete cache[name];
+      cache.get(name)?.scope?.stop();
+      cache.delete(name);
     }
   }
 
   return Object.assign(
     (name: string, ...args: Parameters<Fn>): ReturnType<Fn> => {
-      const result = cache[name] || (cache[name] = {
-        subscribers: 0,
-        state: undefined,
-        scope: undefined,
-      });
+      let entry = cache.get(name);
 
+      if (!entry) {
+        entry = { subscribers: 0, state: undefined, scope: undefined };
+        cache.set(name, entry);
+      }
+
+      const result = entry;
       result.subscribers++;
 
-      if (!result.scope)
-        result.state = (result.scope = effectScope()).run(() => composable(...args));
+      if (!result.scope) {
+        const scope = effectScope();
+
+        // 先登记作用域, 保证其中创建的 effect 能被正确回收
+        result.scope = scope;
+
+        try {
+          result.state = scope.run(() => composable(...args));
+        }
+        catch (error) {
+          // 执行失败时不能留下「有作用域但没有结果」的残缺条目, 否则后续调用会直接返回 undefined
+          scope.stop();
+          cache.delete(name);
+          result.subscribers--;
+          throw error;
+        }
+      }
 
       tryOnScopeDispose(() => {
         // 条目可能已被 clear() 或后续同名调用替换, 此时不再操作缓存
-        if (cache[name] !== result) return;
+        if (cache.get(name) !== result) return;
 
         result.subscribers--;
 
         if (result.subscribers <= 0) {
           result.scope?.stop();
-          delete cache[name];
+          cache.delete(name);
         }
       });
 

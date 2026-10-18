@@ -185,4 +185,39 @@ describe('createNamedSharedComposable', () => {
 
     expectTypeOf(res2).toEqualTypeOf<ReturnType<typeof fn2>>();
   });
+
+  it('名称使用 `__proto__` 等原型链属性时, 不会污染 Object.prototype', () => {
+    const fn = (value?: any) => ({ value });
+    const newFn = createNamedSharedComposable(fn);
+
+    // 这三个键名在普通对象上会命中原型链
+    for (const name of ['__proto__', 'constructor', 'hasOwnProperty']) {
+      expect(newFn(name, 1)).toStrictEqual({ value: 1 });
+    }
+
+    // Object.prototype 上不应出现缓存的内部字段
+    expect(Object.prototype).not.toHaveProperty('subscribers');
+    expect(({} as any).subscribers).toBeUndefined();
+    expect(({} as any).state).toBeUndefined();
+    expect(({} as any).scope).toBeUndefined();
+
+    // 正常名称依然可用
+    expect(newFn('normal', 2)).toStrictEqual({ value: 2 });
+  });
+
+  it('传入的函数抛错时不会缓存残缺结果, 下次调用会重新执行', () => {
+    let runCount = 0;
+    const fn = () => {
+      runCount++;
+      if (runCount === 1) throw new Error('boom');
+      return { runCount };
+    };
+    const newFn = createNamedSharedComposable(fn);
+
+    expect(() => newFn('name')).toThrow('boom');
+
+    // 第一次抛错后不应留下「有作用域但没有结果」的条目
+    expect(newFn('name')).toStrictEqual({ runCount: 2 });
+    expect(runCount).toBe(2);
+  });
 });
