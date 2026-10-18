@@ -74,16 +74,21 @@ export function useOptionsApi<T>(
 
   const loading = computed(() => propApi.value && api.isLoading);
 
-  if (propApi.value && propImmediate.value) {
-    // 请求失败时的状态与错误会记录在 api 上, 这里忽略返回 Promise 的 rejection, 避免产生未处理的 rejection
-    api.execute().catch(() => {});
-  }
-
+  // 请求只在 effect 作用域内统一触发:
+  //  - 数据源 ( propApi ) 变化时作用域重建, immediate 的 watch 会立即发起请求
+  //  - 请求参数变化时同样触发
+  // 这样「何时发请求」只有一条规则, 不会出现首次请求在 setup 里命令式发出、后续请求走另一条路径的分裂
   wheneverEffectScopeImmediate(propApi, () => {
-    watch(() => JSON.stringify(params.value), () => {
-      // 同上, 避免产生未处理的 rejection
-      api.execute().catch(() => {});
-    });
+    watch(
+      () => JSON.stringify(params.value),
+      () => {
+        // 请求失败时的状态与错误会记录在 api 上, 这里忽略返回 Promise 的 rejection, 避免产生未处理的 rejection
+        api.execute().catch(() => {});
+      },
+      {
+        immediate: !!propImmediate.value,
+      },
+    );
   });
 
   return {
