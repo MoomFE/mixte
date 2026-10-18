@@ -51,6 +51,25 @@ function extractData<T>(res: any): T[] | undefined {
   }
 }
 
+/**
+ * 生成请求参数的稳定签名
+ *  - 键按字典序排序, 避免仅键顺序不同也被判定为参数变化
+ *  - 用于判断「参数是否真的变了」, 不参与实际请求
+ */
+function getParamsSignature(params: unknown): string {
+  if (Array.isArray(params)) return `[${params.map(getParamsSignature).join(',')}]`;
+
+  if (isPlainObject(params)) {
+    const entries = Object.keys(params)
+      .sort()
+      .map(key => `${JSON.stringify(key)}:${getParamsSignature((params as Record<string, unknown>)[key])}`);
+
+    return `{${entries.join(',')}}`;
+  }
+
+  return JSON.stringify(params) ?? 'undefined';
+}
+
 interface UseOptionsApiOptions {
   /** 请求参数 */
   params?: MaybeRefOrGetter<Record<string, any> | undefined>;
@@ -80,7 +99,7 @@ export function useOptionsApi<T>(
   // 这样「何时发请求」只有一条规则, 不会出现首次请求在 setup 里命令式发出、后续请求走另一条路径的分裂
   wheneverEffectScopeImmediate(propApi, () => {
     watch(
-      () => JSON.stringify(params.value),
+      () => getParamsSignature(params.value),
       () => {
         // 请求失败时的状态与错误会记录在 api 上, 这里忽略返回 Promise 的 rejection, 避免产生未处理的 rejection
         api.execute().catch(() => {});

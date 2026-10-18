@@ -449,6 +449,36 @@ describe('mel-select', () => {
         expect(options[2].text()).toBe('Option 12');
       });
 
+      it('参数的键顺序变化不会被当成新参数重复请求', async () => {
+        const params = ref<Record<string, any>>({ a: 1, b: 2 });
+
+        const mel = mount(MelSelect, {
+          props: {
+            teleported: false,
+            optionsApi: { api: getOptions, params },
+          },
+        });
+
+        expect(getOptions).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(100);
+
+        // 内容相同, 只是键顺序变化
+        params.value = { b: 2, a: 1 };
+        await nextTick();
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(getOptions).toHaveBeenCalledTimes(1);
+
+        // 内容真正变化时才重新请求
+        params.value = { a: 1, b: 3 };
+        await nextTick();
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(getOptions).toHaveBeenCalledTimes(2);
+        expect(mel.findAll('.el-select-dropdown__item').length).toBe(3);
+      });
+
       it('返回数组不会认为是 iterator, 而是直接传入', async () => {
         const mel = mount(MelSelect, {
           props: {

@@ -19,6 +19,7 @@
   - 🐞 [@mixte/snippets] 修复 `toggleThemeViewTransition` 未处理视图过渡被中断时 `ready` 抛出的异常的问题
   - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 暴露的 `selectRef` 未指向内部 `Select` 组件实例的问题
   - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 在运行时替换 `optionsApi` 后不会使用新数据源重新请求的问题
+  - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 的请求参数仅键顺序变化时也会重复请求的问题
   - 🐞 [mixte] 修复 `isEmptyObject` 对非对象、`isNumericString` 对其他进制数字字符串的误判, 并修正 `isPlainObject` 对构造函数实例的误判
   - 🐞 [mixte] 修复 `deepFind`、`deepSome`、`deepForEach` 遍历嵌套数组时循环引用会导致栈溢出的问题
   - 🐞 [mixte] 修复 `transformKeys` 和 `pick` 处理 `__proto__` 键时可能污染原型链的问题, 并修正 `deepClone` 克隆后丢失对象原型的问题
