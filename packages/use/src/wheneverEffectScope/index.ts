@@ -3,6 +3,13 @@ import { tryOnScopeDispose } from '@vueuse/core';
 import { effectScope, watch } from 'vue';
 
 /**
+ * `wheneverEffectScope` 的选项
+ *  - 与 `watch` 一致, 但不包含 `flush`
+ *  - 作用域必须在 source 变化时同步建立, 否则其中创建的 effect 会晚于同一轮的其他 watcher 就绪
+ */
+export type WheneverEffectScopeOptions = Omit<WatchOptions, 'flush'>;
+
+/**
  * 监听传入值为 truthy 时, 创建一个 effect 作用域
  *  - 当传入值改变但依旧为 truthy 时, 会停止之前创建的 effect 作用域并创建一个新的 effect 作用域
  *  - 当值变为 falsy 时, 将会停止之前创建的 effect 作用域
@@ -28,7 +35,7 @@ import { effectScope, watch } from 'vue';
  * // 触发监听
  * source.value = true;
  */
-export function wheneverEffectScope<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: WatchOptions): WatchStopHandle {
+export function wheneverEffectScope<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: WheneverEffectScopeOptions): WatchStopHandle {
   let scope: EffectScope | void;
 
   const dispose = () => {
@@ -82,7 +89,7 @@ export function wheneverEffectScope<T>(source: WatchSource<T | false | null | un
  *   watch(value, val => value2.value = val);
  * });
  */
-export function wheneverEffectScopeImmediate<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: Omit<WatchOptions, 'immediate'>) {
+export function wheneverEffectScopeImmediate<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: Omit<WheneverEffectScopeOptions, 'immediate'>) {
   return wheneverEffectScope(source, run, { ...options, immediate: true });
 }
 
@@ -107,7 +114,7 @@ export function wheneverEffectScopeImmediate<T>(source: WatchSource<T | false | 
  * // 触发监听
  * source.value.a = 2;
  */
-export function wheneverEffectScopeDeep<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: Omit<WatchOptions, 'deep'>) {
+export function wheneverEffectScopeDeep<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: Omit<WheneverEffectScopeOptions, 'deep'>) {
   return wheneverEffectScope(source, run, { ...options, deep: true });
 }
 
@@ -130,6 +137,6 @@ export function wheneverEffectScopeDeep<T>(source: WatchSource<T | false | null 
  *   watch(value, val => value2.value = val);
  * });
  */
-export function wheneverEffectScopeImmediateDeep<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: Omit<WatchOptions, 'immediate' | 'deep'>) {
+export function wheneverEffectScopeImmediateDeep<T>(source: WatchSource<T | false | null | undefined>, run: WatchCallback<T>, options?: Omit<WheneverEffectScopeOptions, 'immediate' | 'deep'>) {
   return wheneverEffectScope(source, run, { ...options, immediate: true, deep: true });
 }

@@ -1,3 +1,4 @@
+import type { WheneverEffectScopeOptions } from '@mixte/use';
 import { wheneverEffectScope, wheneverEffectScopeDeep, wheneverEffectScopeImmediate, wheneverEffectScopeImmediateDeep } from '@mixte/use';
 import { effectScope, nextTick, ref, watch } from 'vue';
 
@@ -431,5 +432,19 @@ describe('wheneverEffectScopeImmediateDeep', () => {
     unWatch3();
     unWatch4();
     unWatch5();
+  });
+
+  it('作用域的创建是同步的, 不提供 `flush` 选项', () => {
+    const source = ref(false);
+    const run = vi.fn();
+
+    wheneverEffectScope(source, run);
+
+    // 赋值后立即同步创建作用域, 保证其中创建的 effect 在原 watcher 之前就绪
+    source.value = true;
+    expect(run).toHaveBeenCalledTimes(1);
+
+    // 选项类型中不包含 `flush`: 作用域必须同步建立
+    expectTypeOf<Parameters<typeof wheneverEffectScope>[2]>().toEqualTypeOf<WheneverEffectScopeOptions | undefined>();
   });
 });
