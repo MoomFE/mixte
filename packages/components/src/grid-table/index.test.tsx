@@ -987,6 +987,34 @@ describe('grid-table', () => {
       expect(expandedRowKeys.value).toEqual([]);
     });
 
+    it('数据从未载入过时, 预置的 expandedRowKeys 会被保留', async () => {
+      // 模拟异步加载: 初始 data 为空, 此时不存在任何可展开的行
+      const { vm, expandedRowKeys } = getTableStructure({
+        props: {
+          columns: createTreeColumns(),
+          data: [],
+        },
+      });
+
+      // 父组件在数据到位前就设置了展开状态
+      expandedRowKeys.value = ['1'];
+      await vm.setProps({ expandedRowKeys: expandedRowKeys.value });
+      await delay(20);
+
+      // 尚未见过任何可展开的行, 无法判断 key 是否合法, 不应丢弃用户的意图
+      expect(expandedRowKeys.value).toEqual(['1']);
+
+      // 数据载入后, 该行应处于展开状态 ( 子行 '1-1' 可见 )
+      await vm.setProps({ data: createTreeData() });
+      await delay(20);
+
+      expect(expandedRowKeys.value).toEqual(['1']);
+      // 行 '1' 已展开, 其子行 ( id 2 / 3, col-1 为 '1-1-1' / '1-2-1' ) 应当可见
+      const cellTexts = vm.findAll('.mixte-gt-td').map(td => td.text());
+      expect(cellTexts).toContain('1-1-1');
+      expect(cellTexts).toContain('1-2-1');
+    });
+
     it('当 expandedRowKeys 中出现非树形数据的 keys 时, 会自动移除掉', async () => {
       const { vm, expandedRowKeys } = getTableStructure({
         props: {

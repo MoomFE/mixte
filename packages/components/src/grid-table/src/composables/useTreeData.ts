@@ -28,6 +28,18 @@ export const [
   const hasExpandableRows = computed(() => allExpandableRowKeys.value.length > 0);
 
   /**
+   * 是否已经见过可展开的行
+   *  - 数据可能是异步载入的, 首次有数据之前无法判断某个 key 是否合法
+   *  - 只有「曾经见过可展开的行」之后的空集合, 才说明数据确实被清空, 此时才应剔除 key
+   *  - 必须在播种 `expandedRowKeySet` 之前声明: `normalizeRowKeys` 会读取它
+   */
+  const hasSeenExpandableRows = ref(allExpandableRowKeys.value.length > 0);
+
+  watch(allExpandableRowKeys, (keys) => {
+    if (keys.length) hasSeenExpandableRows.value = true;
+  });
+
+  /**
    * 展开的行主键集合
    *  - 显示以集合为准
    *  - 对外模型是 v-model 契约, 父组件 prop 更新前读取到的可能是旧值, 因此显示不能直接依赖它
@@ -58,10 +70,16 @@ export const [
   /**
    * 规范化展开的行主键列表
    *  - 幂等 ( Set 去重保插入顺序, 与 isSameRowKeys 保序比较配合, 回写不会造成循环 )
+   *  - 尚未见过可展开的行时只做去重: 此时的空集合无法区分「数据还没来」与「数据被清空」,
+   *    直接过滤会把异步场景下用户的初始意图整体丢弃
    */
   function normalizeRowKeys(keys: string[]): string[] {
+    const dedupedKeys = [...new Set(keys)];
+
+    if (!hasSeenExpandableRows.value) return dedupedKeys;
+
     const expandable = allExpandableRowKeySet.value;
-    return [...new Set(keys)].filter(key => expandable.has(key));
+    return dedupedKeys.filter(key => expandable.has(key));
   }
 
   /** 判断两个 keys 列表是否一致 ( 保序, 需与 normalizeRowKeys 的保序去重配合 ) */
@@ -83,14 +101,22 @@ export const [
     }
   });
 
-  // 数据变化时, 移除不在新数据中的 keys
-  watch(allExpandableRowKeys, () => {
-    const currentKeys = [...expandedRowKeySet.value];
-    const normalizedKeys = normalizeRowKeys(currentKeys);
+  // 数据变化时对齐集合
+  //  - 已经见过可展开的行之后, 数据被裁剪 / 清空时把失效的 key 从集合与模型一并剔除
+  //  - 数据到位前播种的 key 在数据到位后才变得合法, 此时需要把它们补进集合, 否则行永远展开不了
+  watch(allExpandableRowKeys, (expandableKeys) => {
+    const expandable = new Set(expandableKeys);
 
-    if (!isSameRowKeys(currentKeys, normalizedKeys)) {
-      syncExpandedRowKeys(normalizedKeys);
-    }
+    // 候选来源是「集合 ∪ 模型」:
+    //  - 集合可能保留了数据未到位时无法生效的 key ( 异步载入场景 )
+    //  - 模型在父组件回传前可能是旧值, 只以它为准会漏掉集合里仍然有效的 key
+    const candidateKeys = [...new Set([...expandedRowKeySet.value, ...expandedRowKeys.value])];
+    const normalizedKeys = hasSeenExpandableRows.value
+      ? candidateKeys.filter(key => expandable.has(key))
+      : candidateKeys;
+
+    // 统一走 syncExpandedRowKeys, 它负责「内容一致则不写」以及回写模型
+    syncExpandedRowKeys(normalizedKeys);
   });
 
   /**
@@ -110,7 +136,13 @@ export const [
   }
 
   const displayedData = computed(() => {
-    return treeMate.value.getFlattenedNodes([...expandedRowKeySet.value]);
+    // 渲染时再用当前数据里仍然可展开的 key 求交集:
+    //  - 数据未载入 / 被替换后, 集合里可能还留着与当前数据不匹配的 key, 不能直接交给 treeMate
+    //  - 这样即使规范化因数据未到位而放行, 也不会渲染出错误展开状态
+    const expandable = allExpandableRowKeySet.value;
+    const keys = [...expandedRowKeySet.value].filter(key => expandable.has(key));
+
+    return treeMate.value.getFlattenedNodes(keys);
   });
 
   /** 展开所有行 */
