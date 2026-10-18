@@ -253,33 +253,41 @@ function useRotate() {
     rotateGsapTween,
   } = useShared()!;
 
-  const rotate = useRequest(() => {
-    rotateGsapTween.value?.kill();
+  /** 是否正在旋转 ( 用 tween 的生命周期表达, 而不是 useRequest 的 isLoading ) */
+  const isRotating = ref(false);
 
-    return new Promise<void>((resolve) => {
-      const gsapFinally = once(() => {
-        scene.value!.rotation.y = 0;
-        resolve();
-      });
-
-      scene.value!.rotation.y = 0;
-      rotateGsapTween.value = gsap.to(scene.value!.rotation, {
-        y: Math.PI * 6 * 1000,
-        duration: 3000,
-        onComplete: gsapFinally,
-        onInterrupt: gsapFinally,
-      });
-    });
-  });
-
+  /** 结束当前旋转并停在当前角度 */
   function stopRotate() {
     rotateGsapTween.value?.kill();
+    rotateGsapTween.value = undefined;
+    isRotating.value = false;
+  }
+
+  function rotate() {
+    // 已在旋转时不重复启动
+    if (isRotating.value) return;
+
+    rotateGsapTween.value?.kill();
+
+    isRotating.value = true;
+
+    // 以「相对当前角度继续旋转」的方式播放, 避免每次开始都先跳回 0;
+    // 关闭时由 stopRotate 直接 kill, 角度自然停在当前位置, 不会被归零
+    rotateGsapTween.value = gsap.to(scene.value!.rotation, {
+      y: '+=360deg',
+      duration: 3000,
+      repeat: -1,
+      ease: 'none',
+      onInterrupt: () => {
+        isRotating.value = false;
+      },
+    });
   }
 
   return {
-    rotate: rotate.execute,
+    rotate,
     stopRotate,
-    isRotating: rotate.isLoading,
+    isRotating,
   };
 }
 
