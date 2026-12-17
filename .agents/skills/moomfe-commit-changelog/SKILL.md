@@ -1,5 +1,5 @@
 ---
-name: mixte-commit-changelog
+name: moomfe-commit-changelog
 description: Mixte 仓库的提交信息与 CHANGELOG.md 书写规范。使用时机：在本仓库编写或审查 git 提交标题 / 正文、更新 CHANGELOG.md（Unreleased 条目、beta 与正式版章节、图标、`*` 条目、链接引用）、准备发布 release 或判断版本号时。Use when writing or reviewing commit messages, updating CHANGELOG.md, or preparing releases in the Mixte repository.
 ---
 
