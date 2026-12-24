@@ -32,6 +32,7 @@
   - 🐞 [@mixte/use] 修复 `wheneverEffectScope` 创建的 effect 作用域在父作用域销毁时未被一起销毁的问题
   - 🐞 [@mixte/snippets] 修复 `toggleThemeViewTransition` 在视图过渡被跳过时 ( TimeoutError / InvalidStateError ) 会抛出异常的问题
   - 🐞 [@mixte/snippets] 修复 `Lottery` 重新挂载后只显示半球及固定侧栏导致部分卡片缺失的问题
+  - 🐞 [@mixte/snippets] 修复 `Lottery` 旋转速度异常缓慢的问题
   - ⚠️ 构建由 `rollup` 迁移至 `tsdown`
   - ⚠️ [@mixte/snippets] 删除 `ant-design-x` 与 `tiptap-editor` 模块及相关依赖
 
