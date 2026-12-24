@@ -41,6 +41,8 @@
     border: 1px solid var(--mixte-lottery-card-border-color);
     box-shadow: 0 0 12px var(--mixte-lottery-card-shadow-color);
     transition: background-color 0.6s ease-in;
+    // 保持相机的 3D 上下文, 避免 Chromium 将固定侧栏的遮挡区域错误映射到卡片上
+    transform-style: preserve-3d;
     pointer-events: none;
 
     &:hover {
@@ -67,6 +69,7 @@
       font-size: calc(2.9 * var(--mixte-lottery-vh));
       font-weight: bold;
       text-shadow: 0 0 var(--mixte-lottery-vh) rgba(var(--mixte-lottery-secondary-rgb), 0.95);
+      transform-style: preserve-3d;
     }
 
     .details {
@@ -75,6 +78,7 @@
       left: 0;
       right: 0;
       font-size: calc(1.6 * var(--mixte-lottery-vh));
+      transform-style: preserve-3d;
     }
   }
 }
