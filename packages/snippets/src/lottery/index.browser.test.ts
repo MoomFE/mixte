@@ -53,7 +53,8 @@ describe('lottery', () => {
         h('aside', { style: 'position: fixed; inset: 0 auto 0 0; width: 300px; background: #eee; z-index: 25' }),
         h(Lottery, {
           ref: lottery,
-          users: [{ id: '1', name: '测试用户', jobNumber: '001' }],
+          // CI 环境没有中文字体, 中文会渲染为空白, 导致下方的文字像素断言失败
+          users: [{ id: '1', name: 'User', jobNumber: '001' }],
           style: 'width: 800px; height: 600px; margin-left: 320px',
         }),
       ]),

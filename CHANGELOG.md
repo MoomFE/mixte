@@ -1,4 +1,7 @@
 ## [Unreleased]
+
+## [v3.7.0]
+  - 📅 2026-12-25
   - 💄 [@mixte/components] 重构 `GridTable` 树形数据展开行状态管理, 补充相关测试
   - 🐞 [mixte] 修复 `defineArgs` 中预定义参数的位置语义, 使其落在最终参数下标而非下一个可用位置
   - 🐞 [@mixte/validator] 修复 `isCitizenID` 只校验格式、未校验出生日期合法性与校验位的问题
@@ -148,7 +151,8 @@ CHANGELOG 图标规范
 <hr>
 <br>
 
-[Unreleased]: https://github.com/MoomFE/mixte/compare/v3.6.1...HEAD
+[Unreleased]: https://github.com/MoomFE/mixte/compare/v3.7.0...HEAD
+[v3.7.0]: https://github.com/MoomFE/mixte/releases/tag/v3.7.0
 [v3.6.1]: https://github.com/MoomFE/mixte/releases/tag/v3.6.1
 [v3.6.0]: https://github.com/MoomFE/mixte/releases/tag/v3.6.0
 [v3.6.0-beta.5]: https://github.com/MoomFE/mixte/releases/tag/v3.6.0-beta.5
