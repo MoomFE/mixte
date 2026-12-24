@@ -10,7 +10,7 @@ import { once } from 'lodash-es';
 import { random, randomNatural } from 'mixte';
 import * as THREE from 'three';
 import { TrackballControls } from 'three/examples/jsm/controls/TrackballControls.js';
-import { computed, markRaw, onMounted, onUnmounted, ref, shallowReactive, shallowRef, watch } from 'vue';
+import { computed, markRaw, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, watch } from 'vue';
 import { CSS3DObject, CSS3DRenderer } from './CSS3DRenderer';
 
 interface LotterySharedStore {
@@ -466,11 +466,12 @@ export function useInit(props: LotteryProps) {
     rootRef, rootWidth, rootHeight,
     camera, scene, renderer, controls,
     highlightCells,
-    cards, targets,
+    cards, targets, selectedCardsIndex,
+    transformGsapTimeline, resetGsapTimeline, selectGsapTimeline,
   } = useShared()!;
 
   const {
-    transformToTable,
+    transformToTable, stopRotate,
   } = useProvide()!;
 
   function initCamera() {
@@ -576,11 +577,28 @@ export function useInit(props: LotteryProps) {
     animate();
   });
 
-  onUnmounted(() => {
+  onBeforeUnmount(() => {
     if (animationFrameId !== undefined)
       cancelAnimationFrame(animationFrameId);
 
+    stopRotate();
+    for (const timeline of [transformGsapTimeline, resetGsapTimeline, selectGsapTimeline]) {
+      timeline.value?.kill();
+      timeline.value = undefined;
+    }
+
+    // 外层 LotteryConfigProvider 可能继续存在, 下次挂载时卡片和布局坐标必须从同一索引开始
+    selectedCardsIndex.value = [];
+    cards.value = [];
+    targets.table = [];
+    targets.sphere = [];
+    targets.current = [];
+
     controls.value?.dispose();
+    controls.value = undefined;
+    renderer.value = undefined;
+    scene.value = undefined;
+    camera.value = undefined;
   });
 }
 
