@@ -271,11 +271,11 @@ function useRotate() {
 
     isRotating.value = true;
 
-    // 以「相对当前角度继续旋转」的方式播放, 避免每次开始都先跳回 0;
+    // 以「相对当前角度继续旋转」的方式播放, 保持每秒一圈;
     // 关闭时由 stopRotate 直接 kill, 角度自然停在当前位置, 不会被归零
     rotateGsapTween.value = gsap.to(scene.value!.rotation, {
-      y: '+=360deg',
-      duration: 3000,
+      y: `+=${Math.PI * 2}`,
+      duration: 1,
       repeat: -1,
       ease: 'none',
       onInterrupt: () => {

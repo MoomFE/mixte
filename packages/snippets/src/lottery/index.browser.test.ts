@@ -44,6 +44,34 @@ describe('lottery', () => {
     expect(container.querySelector('.prize .name')?.textContent).toBe('中奖用户');
   });
 
+  it('旋转速度保持每秒一圈', async () => {
+    const lottery = ref<LotteryInstance>();
+    const { container } = await render({
+      render: () => h(Lottery, {
+        ref: lottery,
+        users: [],
+        style: 'width: 800px; height: 600px',
+      }),
+    });
+
+    await lottery.value!.transformToSphere(1);
+    await new Promise(requestAnimationFrame);
+
+    const card = container.querySelector('.mixte-lottery-card')!;
+    const readTransform = () => Array.from(new DOMMatrix(getComputedStyle(card).transform).toFloat64Array());
+    const firstTransform = readTransform();
+
+    lottery.value!.rotate();
+    await new Promise(resolve => setTimeout(resolve, 250));
+    const secondTransform = readTransform();
+    lottery.value!.stopRotate();
+
+    const transformDistance = Math.sqrt(
+      firstTransform.reduce((sum, value, index) => sum + (value - secondTransform[index]) ** 2, 0),
+    );
+    expect(transformDistance).toBeGreaterThan(0.5);
+  });
+
   it('固定侧栏与阵列没有重叠时, 所有卡片都应实际绘制', async () => {
     await page.viewport(1200, 800);
     const lottery = ref<LotteryInstance>();
