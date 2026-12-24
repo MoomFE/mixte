@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+## [v3.7.1]
+  - 📅 2026-12-25
+  - 🐞 [@mixte/snippets] 修复 `Lottery` 旋转速度异常缓慢的问题
+
 ## [v3.7.0]
   - 📅 2026-12-25
   - 💄 [@mixte/components] 重构 `GridTable` 树形数据展开行状态管理, 补充相关测试
