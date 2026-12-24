@@ -1,5 +1,27 @@
 ## [Unreleased]
   - 💄 [@mixte/components] 重构 `GridTable` 树形数据展开行状态管理, 补充相关测试
+  - 🐞 [mixte] 修复 `defineArgs` 中预定义参数的位置语义, 使其落在最终参数下标而非下一个可用位置
+  - 🐞 [@mixte/validator] 修复 `isCitizenID` 只校验格式、未校验出生日期合法性与校验位的问题
+  - 🐞 [@mixte/snippets] 修复 lottery 的 `ensureSelectedCardsIndex` 在抽取数量超过候选总数时陷入死循环的问题
+  - 🐞 [@mixte/snippets] 修复 lottery 停止旋转时会把角度归零导致画面跳变、且旋转角度固定而非持续旋转的问题
+  - 🐞 [mixte] 修复 `deepForEach` 和 `deepSome` 遍历嵌套数组结构时跳过后续兄弟元素的问题
+  - 🐞 [mixte] 修复 `camelCase` 和 `pascalCase` 未将连续大写转换为正确驼峰命名的问题
+  - 🐞 [@mixte/use] 修复 `createNamedSharedComposable` 调用 `clear` 后销毁旧作用域会误删同名缓存的问题
+  - 🐞 [@mixte/use] 修复 `useFileReader` 在文件被清空后未中断读取及重置状态的问题
+  - 🐞 [@mixte/snippets] 修复 `getFastestCDN` 缺少请求超时且在全部请求失败时未中断剩余请求的问题
+  - 🐞 [@mixte/snippets] 修复 `toggleThemeViewTransition` 未处理视图过渡被中断时 `ready` 抛出的异常的问题
+  - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 暴露的 `selectRef` 未指向内部 `Select` 组件实例的问题
+  - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 在运行时替换 `optionsApi` 后不会使用新数据源重新请求的问题
+  - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 的请求参数仅键顺序变化时也会重复请求的问题
+  - 🐞 [mixte] 修复 `isEmptyObject` 对非对象、`isNumericString` 对其他进制数字字符串的误判, 并修正 `isPlainObject` 对构造函数实例的误判
+  - 🐞 [mixte] 修复 `deepFind`、`deepSome`、`deepForEach` 遍历嵌套数组时循环引用会导致栈溢出的问题
+  - 🐞 [@mixte/use] 修复 `useRequest` 开启 `immediate` 时请求失败会产生未处理 rejection 的问题
+  - 🐞 [@mixte/mel-components] 修复组件 `MelSelect` 的 `optionsApi` 请求失败时产生未处理 rejection 的问题
+  - 🐞 [@mixte/components] 修复组件 `GridTable` 使用新对象替换 `columns` 后 `fixed`、`align` 等列配置不生效的问题, 并修复 SSR 环境下渲染字符串宽度列时抛出异常的问题
+  - 🐞 [@mixte/snippets] 修复 lottery 初始化卡片时仅显示一半用户、连续抽取减少人数后报错、空用户列表崩溃及渲染循环未随组件卸载停止的问题
+  - 🐞 [@mixte/use] 修复 `wheneverEffectScope` 创建的 effect 作用域在父作用域销毁时未被一起销毁的问题
+  - 🐞 [@mixte/snippets] 修复 `toggleThemeViewTransition` 在视图过渡被跳过时 ( TimeoutError / InvalidStateError ) 会抛出异常的问题
+  - 🐞 [@mixte/snippets] 修复 `Lottery` 重新挂载后只显示半球及固定侧栏导致部分卡片缺失的问题
 
 ## [v3.6.1]
   - 📅 2026-04-17
