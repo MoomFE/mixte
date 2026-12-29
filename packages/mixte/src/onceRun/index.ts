@@ -35,20 +35,22 @@ export function onceRun<
 >(fn: F): (...args: A) => Promise<R> {
   let cache: Promise<R> | undefined;
 
-  async function wrap(this: any, ...args: any[]) {
-    let result;
-
-    try {
-      result = await fn.call(this, ...args);
-    }
-    finally {
-      cache = undefined;
-    }
-
-    return result;
-  }
-
   return function (this: any, ...args: any[]) {
-    return cache || (cache = wrap.call(this, ...args));
+    if (!cache) {
+      let promise: Promise<R>;
+
+      try {
+        promise = Promise.resolve(fn.call(this, ...args));
+      }
+      catch (error) {
+        return Promise.reject(error);
+      }
+
+      cache = promise.finally(() => {
+        cache = undefined;
+      });
+    }
+
+    return cache;
   };
 }

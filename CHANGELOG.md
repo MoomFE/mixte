@@ -1,4 +1,5 @@
 ## [Unreleased]
+  - 🐞 [mixte] 修复 `onceRun` 包装的函数同步抛错后, 失败的 Promise 被永久缓存导致后续调用不再执行函数的问题
   - 💄 [@mixte/components] 重构 `GridTable` 树形数据展开行状态管理, 补充相关测试
   - 💄 [@mixte/components] 重构 `GridTable` 虚拟列表行高缓存及测量逻辑
   - 💄 [mixte] pickDeep 支持任意深度的路径类型推导
