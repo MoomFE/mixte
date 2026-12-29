@@ -85,6 +85,27 @@ describe.concurrent('onceRun', () => {
     expect(list).toStrictEqual([0, 2]);
   });
 
+  it('传入的函数同步抛错后, 下次调用会重新执行 (#313)', async ({ expect }) => {
+    let runCount = 0;
+
+    const wrapFn = onceRun(() => {
+      runCount++;
+      throw new Error('boom');
+    });
+
+    const p1 = wrapFn();
+    await expect(p1).rejects.toThrow('boom');
+    expect(runCount).toBe(1);
+
+    const p2 = wrapFn();
+    await expect(p2).rejects.toThrow('boom');
+    expect(runCount).toBe(2);
+    expect(p1).not.toBe(p2);
+
+    await expect(wrapFn()).rejects.toThrow('boom');
+    expect(runCount).toBe(3);
+  });
+
   it('执行完成会返回传入函数的返回值', async ({ expect }) => {
     let index = 0;
 
